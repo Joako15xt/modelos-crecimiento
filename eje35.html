@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ejercicio 35 — Modelo de Peces</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+  <link rel="stylesheet" href="boostrap.css">
+  <style>
+    body { background:#eef3f9; color:#333; }
+    .container { margin-top:40px; }
+    .card { background:white; padding:20px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.08); margin-bottom:25px; }
+    th { background:#2b6fb3 !important; color:white !important; }
+    table { font-size:14px; }
+    #myChart { width:100%; height:400px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-default navbar-static-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <a class="navbar-brand" href="index.html">Modelos de Crecimiento</a>
+    </div>
+    <ul class="nav navbar-nav navbar-right">
+      <li><a href="ej41.html">Ejercicio 41</a></li>
+      <li><a href="eje35.html">Ejercicio 35</a></li>
+      <li><a href="comparacion.html">Comparación</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <p><a href="index.html" class="btn btn-default">Volver al inicio</a></p>
+  <div class="card">
+    <h2>Ejercicio 35 — Modelo de Crecimiento de Peces</h2>
+    <p>Modelo: <code>dw/dt = a w^(2/3) - b w</code></p>
+
+    <h4>Parámetros</h4>
+    <div class="row">
+      <div class="col-md-3">
+        <label>a:</label>
+        <input id="a" type="number" step="0.1" value="5" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label>b:</label>
+        <input id="b" type="number" step="0.1" value="2" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label>w(0):</label>
+        <input id="w0" type="number" step="0.01" value="0.5" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label>Paso h:</label>
+        <input id="h" type="number" step="0.1" value="1" class="form-control">
+      </div>
+    </div>
+
+    <br>
+    <button class="btn btn-primary" onclick="resolver35()">Calcular</button>
+  </div>
+
+  <div class="card">
+    <h3>Resultados</h3>
+    <div id="tabla35"></div>
+  </div>
+
+  <div class="card">
+    <h3>Gráfica Comparativa</h3>
+    <canvas id="myChart"></canvas>
+  </div>
+</div>
+
+<!-- ChartJS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+function f35(w, a, b) {
+  return a * Math.pow(w, 2/3) - b * w;
+}
+
+function exacta35(t, a, b, w0) {
+  return Math.pow((a/b) + (Math.pow(w0, -1/3) - (a/b)) * Math.exp(-(b/3)*t), -3);
+}
+
+function resolver35() {
+  const a = parseFloat(document.getElementById('a').value);
+  const b = parseFloat(document.getElementById('b').value);
+  const w0 = parseFloat(document.getElementById('w0').value);
+  const h = parseFloat(document.getElementById('h').value);
+
+  let filas = 100;
+  let t = 0;
+  let wEuler = w0;
+  let wHeun = w0;
+  let wRK4 = w0;
+
+  let tiempos = [];
+  let datosEuler = [];
+  let datosHeun = [];
+  let datosExacta = [];
+
+  let html = `
+  <table class='table table-bordered table-striped'>
+    <thead><tr>
+      <th>t</th>
+      <th>Euler</th>
+      <th>Heun</th>
+      <th>Exacta</th>
+      <th>RK4</th>
+    </tr></thead>
+    <tbody>`;
+
+  for(let i=0;i<filas;i++){
+    let fe = f35(wEuler, a, b);
+    let fh = f35(wHeun, a, b);
+
+    // Predictor Heun
+    let wp = wHeun + h * fh;
+    let fh2 = f35(wp, a, b);
+    let wHeunNext = wHeun + (h/2) * (fh + fh2);
+
+    // Euler
+    let wEulerNext = wEuler + h * fe;
+
+    // RK4
+    let k1 = f35(wRK4, a, b);
+    let k2 = f35(wRK4 + h/2*k1, a, b);
+    let k3 = f35(wRK4 + h/2*k2, a, b);
+    let k4 = f35(wRK4 + h*k3, a, b);
+    let wRK4Next = wRK4 + (h/6)*(k1 + 2*k2 + 2*k3 + k4);
+
+    let ex = exacta35(t, a, b, w0);
+
+    html += `<tr>
+      <td>${t.toFixed(2)}</td>
+      <td>${wEuler.toFixed(6)}</td>
+      <td>${wHeun.toFixed(6)}</td>
+      <td>${ex.toFixed(6)}</td>
+      <td>${wRK4.toFixed(6)}</td>
+    </tr>`;
+
+    tiempos.push(t);
+    datosEuler.push(wEuler);
+    datosHeun.push(wHeun);
+    datosExacta.push(ex);
+
+    t += h;
+    wEuler = wEulerNext;
+    wHeun = wHeunNext;
+    wRK4 = wRK4Next;
+  }
+
+  html += "</tbody></table>";
+  document.getElementById('tabla35').innerHTML = html;
+
+  // ======== GRÁFICA ========
+  const ctx = document.getElementById('myChart');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: tiempos,
+      datasets: [
+        {
+          label: 'Euler',
+          data: datosEuler,
+          borderColor: 'red',
+          fill:false
+        },
+        {
+          label: 'Heun',
+          data: datosHeun,
+          borderColor: 'blue',
+          fill:false
+        },
+        {
+          label: 'Exacta',
+          data: datosExacta,
+          borderColor: 'green',
+          fill:false
+        }
+      ]
+    },
+    options:{ responsive:true, tension:0.3 }
+  });
+}
+</script>
+
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+</body>
+</html>

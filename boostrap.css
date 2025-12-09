@@ -1,0 +1,114 @@
+/* ==========================
+   BOOTSTRAP PERSONALIZADO
+   Estilos adicionales para mejorar diseño
+   ========================== */
+
+/* Fondo general suave */
+body {
+  background: #eef3f9;
+  color: #333;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+/* NAVBAR — diseño más moderno */
+.navbar-default {
+  background: #2b6fb3;
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+.navbar-default .navbar-brand,
+.navbar-default .navbar-nav > li > a {
+  color: white !important;
+  font-weight: 500;
+  font-size: 16px;
+}
+.navbar-default .navbar-brand:hover,
+.navbar-default .navbar-nav > li > a:hover {
+  color: #d9ecff !important;
+}
+
+/* Tarjetas generales */
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  margin-bottom: 30px;
+}
+
+/* Tablas */
+table {
+  font-size: 14px;
+}
+th {
+  background: #2b6fb3 !important;
+  color: white !important;
+  text-align: center;
+}
+td {
+  vertical-align: middle !important;
+}
+
+/* Inputs más modernos */
+.form-control {
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid #b7c7d6;
+}
+.form-control:focus {
+  border-color: #2b6fb3;
+  box-shadow: 0 0 5px rgba(43,111,179,0.3);
+}
+
+/* Botones */
+.btn-primary {
+  background: #2b6fb3;
+  border: none;
+  padding: 10px 18px;
+  font-size: 15px;
+  border-radius: 10px;
+  transition: 0.3s;
+}
+.btn-primary:hover {
+  background: #1f578a;
+}
+
+/* Gráficas */
+canvas {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+/* Footer opcional */
+.footer {
+  text-align: center;
+  padding: 25px;
+  font-size: 14px;
+  margin-top: 40px;
+  color: #555;
+}
+
+/* Hero y tipografía */
+.hero {
+  padding: 60px 0;
+  text-align: center;
+}
+.hero h1 {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #16324a;
+}
+.lead { color:#516577; font-size:18px; }
+
+/* Botones grandes más elegantes */
+.btn-lg { padding:12px 20px; border-radius:10px; }
+
+/* Marca en navbar */
+.navbrand { font-weight:700; letter-spacing:0.3px; color:white; }
+
+/* Mejor contraste en tablas */
+.table > thead > tr > th { text-align:center; }

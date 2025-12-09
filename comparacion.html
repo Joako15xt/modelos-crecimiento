@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Comparación de Métodos</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+  <link rel="stylesheet" href="boostrap.css">
+  <style>
+    body { background:#f0f4fa; color:#333; }
+    .container { margin-top:40px; }
+    .card { background:white; padding:20px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.08); margin-bottom:25px; }
+    th { background:#2b6fb3 !important; color:white !important; }
+
+    #chartGlobal { width:100%; height:420px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-default navbar-static-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <a class="navbar-brand" href="index.html">Modelos de Crecimiento</a>
+    </div>
+    <ul class="nav navbar-nav navbar-right">
+      <li><a href="ej41.html">Ejercicio 41</a></li>
+      <li><a href="eje35.html">Ejercicio 35</a></li>
+      <li><a href="comparacion.html">Comparación</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <p><a href="index.html" class="btn btn-default">Volver al inicio</a></p>
+
+  <!-- TÍTULO PRINCIPAL -->
+  <div class="card">
+    <h2>Comparación Global — Métodos Euler, Heun y Exactos</h2>
+    <p>Este panel muestra una comparación conjunta de los métodos numéricos aplicados a los ejercicios 41 y 35.
+    Se incluyen gráficas globales, tablas de error y conclusiones finales.</p>
+  </div>
+
+  <!-- ==================== GRÁFICA GLOBAL ==================== -->
+  <div class="card">
+    <h3>Gráfica Global — Ejercicio 41 y 35</h3>
+    <canvas id="chartGlobal"></canvas>
+  </div>
+
+  <!-- ==================== TABLAS DE ERROR ==================== -->
+  <div class="card">
+    <h3>Comparación Numérica de Errores</h3>
+    <p>Los valores son generados dinámicamente usando los mismos métodos que en las páginas de cada ejercicio.</p>
+
+    <div id="tablaErrores"></div>
+  </div>
+
+  <!-- ==================== CONCLUSIONES ==================== -->
+  <div class="card">
+    <h3>Conclusiones</h3>
+    <p>
+      ✔ El método de <strong>Euler</strong> muestra un desempeño aceptable, pero su error crece rápidamente con pasos grandes.<br><br>
+      ✔ El método de <strong>Heun</strong> (o Euler mejorado) reduce significativamente el error, proporcionando una mejor aproximación al método exacto con el mismo costo computacional.<br><br>
+      ✔ Para ambos modelos (organismos y peces), <strong>Heun</strong> es mucho más estable y preciso que Euler.<br><br>
+      ✔ Las soluciones exactas (analítica en el EJ35 y numérica RK4 en el EJ41) permiten observar que los errores de Heun se mantienen bajos y estables.<br><br>
+      ✔ En general: **Euler < Heun < Exacto** en orden de precisión.<br><br>
+      ✔ Se recomienda Heun cuando se requiere precisión alta sin necesidad de usar RK4.
+    </p>
+  </div>
+
+</div>
+
+<!-- ChartJS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+/* ===========================================================
+   Funciones matemáticas para calcular los modelos otra vez aquí
+   =========================================================== */
+function f41(m, k, mmax) {
+  return k * Math.pow(m, 0.75) * (1 - Math.pow(m / mmax, 0.25));
+}
+function f35(w, a, b) {
+  return a * Math.pow(w, 2/3) - b * w;
+}
+function exacta35(t, a, b, w0) {
+  return Math.pow((a/b) + (Math.pow(w0, -1/3) - (a/b)) * Math.exp(-(b/3)*t), -3);
+}
+
+/* ===========================================================
+   Resolver automáticamente para generar comparación
+   =========================================================== */
+function generarComparacion() {
+  let h = 1;
+
+  // --- Parámetros Ej41 ---
+  let k = 0.3;
+  let mmax = 300;
+  let m0 = 1;
+
+  // --- Parámetros Ej35 ---
+  let a = 5;
+  let b = 2;
+  let w0 = 0.5;
+
+  let pasos = 40;
+
+  let tArray = [];
+  let e41 = [], h41 = [], r41 = [];
+  let e35 = [], h35 = [], ex35 = [];
+
+  let t = 0, mE=m0, mH=m0, mR=m0, wE=w0, wH=w0, wR=w0;
+
+  for(let i=0;i<pasos;i++){
+    tArray.push(t);
+
+    // -------- EJ 41 ---------
+    let fe = f41(mE,k,mmax);
+    let fh = f41(mH,k,mmax);
+    let mp = mH+h*fh; let fh2=f41(mp,k,mmax);
+
+    // Euler
+    let mE2 = mE + h*fe;
+    // Heun
+    let mH2 = mH + (h/2)*(fh+fh2);
+    // RK4
+    let k1=f41(mR,k,mmax);
+    let k2=f41(mR+h/2*k1,k,mmax);
+    let k3=f41(mR+h/2*k2,k,mmax);
+    let k4=f41(mR+h*k3,k,mmax);
+    let mR2 = mR + (h/6)*(k1+2*k2+2*k3+k4);
+
+    e41.push(mE);
+    h41.push(mH);
+    r41.push(mR);
+
+    mE=mE2; mH=mH2; mR=mR2;
+
+    // -------- EJ 35 ---------
+    let fe2 = f35(wE,a,b);
+    let fh35 = f35(wH,a,b);
+    let wp = wH+h*fh35; let fh35_2=f35(wp,a,b);
+
+    let wE2 = wE + h*fe2;
+    let wH2 = wH + (h/2)*(fh35+fh35_2);
+
+    let k31=f35(wR,a,b);
+    let k32=f35(wR+h/2*k31,a,b);
+    let k33=f35(wR+h/2*k32,a,b);
+    let k34=f35(wR+h*k33,a,b);
+    let wR2 = wR + (h/6)*(k31+2*k32+2*k33+k34);
+
+    e35.push(wE);
+    h35.push(wH);
+    ex35.push(exacta35(t,a,b,w0));
+
+    wE=wE2; wH=wH2; wR=wR2;
+
+    t += h;
+  }
+
+  // ================= RENDER TABLA DE ERRORES ===================
+  let html = `
+  <table class='table table-bordered table-striped'>
+    <thead><tr>
+      <th>Ejercicio</th>
+      <th>Error Max Euler</th>
+      <th>Error Max Heun</th>
+    </tr></thead><tbody>`;
+
+  let errEuler41 = Math.max(...r41.map((v,i)=>Math.abs(e41[i]-v)));
+  let errHeun41 = Math.max(...r41.map((v,i)=>Math.abs(h41[i]-v)));
+
+  let errEuler35 = Math.max(...ex35.map((v,i)=>Math.abs(e35[i]-v)));
+  let errHeun35 = Math.max(...ex35.map((v,i)=>Math.abs(h35[i]-v)));
+
+  html += `
+    <tr><td>Ejercicio 41</td><td>${errEuler41.toFixed(6)}</td><td>${errHeun41.toFixed(6)}</td></tr>
+    <tr><td>Ejercicio 35</td><td>${errEuler35.toFixed(6)}</td><td>${errHeun35.toFixed(6)}</td></tr>
+  </tbody></table>`;
+
+  document.getElementById("tablaErrores").innerHTML = html;
+
+  // ================== GRÁFICA GLOBAL ===================
+  const ctx = document.getElementById('chartGlobal');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: tArray,
+      datasets: [
+        { label:'E41 Euler', data:e41, borderColor:'red', fill:false },
+        { label:'E41 Heun', data:h41, borderColor:'blue', fill:false },
+        { label:'E41 RK4', data:r41, borderColor:'green', fill:false },
+        { label:'E35 Euler', data:e35, borderColor:'orange', fill:false },
+        { label:'E35 Heun', data:h35, borderColor:'purple', fill:false },
+        { label:'E35 Exacta', data:ex35, borderColor:'black', fill:false }
+      ]
+    },
+    options:{ responsive:true, tension:0.25 }
+  });
+}
+
+// Ejecutar al cargar la página
+generarComparacion();
+</script>
+
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+</body>
+</html>

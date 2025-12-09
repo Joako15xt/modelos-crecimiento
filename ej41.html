@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ejercicio 41 — Modelo de Crecimiento</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+  <link rel="stylesheet" href="boostrap.css">
+  <style>
+    body { background:#f4f7fb; color:#333; }
+    .container { margin-top:40px; }
+    .card { background:white; padding:20px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.08); margin-bottom:25px; }
+    table { font-size:14px; }
+    th { background:#2b6fb3; color:white !important; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-default navbar-static-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <a class="navbar-brand" href="index.html">Modelos de Crecimiento</a>
+    </div>
+    <ul class="nav navbar-nav navbar-right">
+      <li><a href="ej41.html">Ejercicio 41</a></li>
+      <li><a href="eje35.html">Ejercicio 35</a></li>
+      <li><a href="comparacion.html">Comparación</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <p><a href="index.html" class="btn btn-default">Volver al inicio</a></p>
+  <div class="card">
+    <h2>Ejercicio 41 — Resolución Automática con Código</h2>
+    <p>Modelo: <code>dm/dt = k · m^(3/4) (1 - (m/m_max)^(1/4))</code></p>
+
+    <h4>Parámetros</h4>
+    <div class="row">
+      <div class="col-md-3"><label>k:</label><input id="k" type="number" step="0.01" value="0.3" class="form-control"></div>
+      <div class="col-md-3"><label>m_max:</label><input id="mmax" type="number" step="0.1" value="300" class="form-control"></div>
+      <div class="col-md-3"><label>m(0):</label><input id="m0" type="number" step="0.01" value="1" class="form-control"></div>
+      <div class="col-md-3"><label>Paso h:</label><input id="h" type="number" step="0.1" value="1" class="form-control"></div>
+    </div>
+
+    <br>
+    <button class="btn btn-primary" onclick="resolver41()">Calcular</button>
+  </div>
+
+  <div class="card">
+    <h3>Resultados</h3>
+    <div id="tabla41"></div>
+  </div>
+</div>
+
+<script>
+function f41(m, k, mmax) {
+  return k * Math.pow(m, 0.75) * (1 - Math.pow(m / mmax, 0.25));
+}
+
+function resolver41() {
+  const k = parseFloat(document.getElementById('k').value);
+  const mmax = parseFloat(document.getElementById('mmax').value);
+  const m0 = parseFloat(document.getElementById('m0').value);
+  const h = parseFloat(document.getElementById('h').value);
+
+  let filas = 100;
+  let t = 0;
+  let mEuler = m0;
+  let mHeun = m0;
+  let mRK4 = m0;
+
+  let html = `
+  <table class='table table-bordered table-striped'>
+    <thead><tr>
+      <th>t</th>
+      <th>Euler</th>
+      <th>Heun</th>
+      <th>RK4</th>
+    </tr></thead>
+    <tbody>
+  `;
+
+  for(let i=0;i<filas;i++){
+    let fe = f41(mEuler, k, mmax);
+    let mh = mHeun;
+    let fh = f41(mh, k, mmax);
+
+    // Predictor Heun
+    let mp = mh + h * fh;
+    let fh2 = f41(mp, k, mmax);
+    let mHeunNext = mh + (h/2) * (fh + fh2);
+
+    // Euler
+    let mEulerNext = mEuler + h * fe;
+
+    // RK4
+    let k1 = f41(mRK4, k, mmax);
+    let k2 = f41(mRK4 + h/2*k1, k, mmax);
+    let k3 = f41(mRK4 + h/2*k2, k, mmax);
+    let k4 = f41(mRK4 + h*k3, k, mmax);
+    let mRK4Next = mRK4 + (h/6)*(k1 + 2*k2 + 2*k3 + k4);
+
+    html += `<tr>
+      <td>${t.toFixed(2)}</td>
+      <td>${mEuler.toFixed(6)}</td>
+      <td>${mHeun.toFixed(6)}</td>
+      <td>${mRK4.toFixed(6)}</td>
+    </tr>`;
+
+    t += h;
+    mEuler = mEulerNext;
+    mHeun = mHeunNext;
+    mRK4 = mRK4Next;
+  }
+
+  html += "</tbody></table>";
+  document.getElementById('tabla41').innerHTML = html;
+}
+</script>
+
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+</body>
+</html>

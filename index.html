@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modelos de Crecimiento — Inicio</title>
+  <!-- Bootstrap CSS (CDN) + estilos locales -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+  <link rel="stylesheet" href="boostrap.css">
+  <style>
+    /* Estilos adicionales modernos y limpios */
+    body { background: linear-gradient(180deg,#f7fbff 0%, #ffffff 100%); color: #333; }
+    .hero { padding: 70px 0; text-align:center; }
+    .hero h1 { font-size: 36px; margin-bottom: 10px; }
+    .hero p.lead { font-size:18px; color:#555; }
+    .card { border-radius:12px; box-shadow:0 8px 24px rgba(27,39,63,0.08); padding:24px; background:#fff; margin-bottom:20px; }
+    .card .btn-primary { background:#2b6fb3; border-color:#245a94; }
+    .features .col-md-4 { margin-bottom:20px; }
+    footer { padding:20px 0; text-align:center; color:#777; margin-top:40px; }
+    .navbrand { font-weight:700; letter-spacing:0.4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar navbar-default navbar-static-top" role="navigation">
+      <div class="container">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#mainNav">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <a class="navbar-brand navbrand" href="index.html">Modelos de Crecimiento</a>
+        </div>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="nav navbar-nav navbar-right">
+            <li><a href="ej41.html">Ejercicio 41</a></li>
+            <li><a href="eje35.html">Ejercicio 35</a></li>
+            <li><a href="comparacion.html">Comparación</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Modelos de Crecimiento — Euler, Heun y Solución Exacta</h1>
+      <p class="lead">Interfaz interactiva que resuelve los ejercicios usando JavaScript en el navegador, muestra tablas y compara errores. Diseñado para exportar a GitHub Pages.</p>
+      <p><a class="btn btn-primary btn-lg" href="ej41.html">Ir al Ejercicio 41</a> <a class="btn btn-default btn-lg" href="eje35.html">Ir al Ejercicio 35</a></p>
+    </section>
+
+    <section class="features row text-center">
+      <div class="col-md-6">
+        <div class="card">
+          <h3>Resolver en el navegador</h3>
+          <p>Los tres métodos (Euler, Heun y RK4) se ejecutan en el cliente — sin Excel — con tablas generadas dinámicamente.</p>
+          <p><a href="ej41.html" class="btn btn-primary">Ver Ejercicio 41</a></p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card">
+          <h3>Gráficos interactivos</h3>
+          <p>Gráficas comparativas (Euler vs Heun vs Exacto) y visualización de errores para análisis didáctico.</p>
+          <p><a href="comparacion.html" class="btn btn-primary">Ver Comparación</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <h4>Instrucciones rápidas</h4>
+          <ol>
+            <li>Abre <code>ej41.html</code> y <code>eje35.html</code> para ver las tablas y las soluciones generadas por JavaScript.</li>
+            <li>Puedes modificar los parámetros (paso, constantes) desde la interfaz y recalcular al instante.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <small>Proyecto para Métodos Numéricos — Alumno: Humberto Joaquín Loza Fernández.</small>
+    </div>
+  </footer>
+
+  <!-- Dependencias JS (Bootstrap v3 requiere jQuery y bootstrap.js). Si vas a usar local, sube estos archivos o usa CDN -->
+  <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <!-- En próximos pasos añadiremos script.js para resolver y renderizar tablas -->
+</body>
+</html>
+
